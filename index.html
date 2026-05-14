@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C Quiz</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Inter',sans-serif;
+    background:#0F0F1A;color:#F1F5F9;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;
+    background-image:linear-gradient(rgba(124,58,237,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,0.04) 1px,transparent 1px);
+    background-size:40px 40px;pointer-events:none;
+  }
+  body::after{
+    content:'';position:fixed;inset:0;
+    background:radial-gradient(ellipse 600px 400px at 10% 20%,rgba(124,58,237,0.07) 0%,transparent 70%),
+      radial-gradient(ellipse 400px 400px at 90% 80%,rgba(59,130,246,0.06) 0%,transparent 70%);
+    pointer-events:none;
+  }
+  .wrap{position:relative;z-index:1;width:100%;max-width:560px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+  .brand{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:700;color:#7C3AED;letter-spacing:1px;}
+  .brand span{color:#3B82F6;}
+  .card{
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(124,58,237,0.18);
+    border-radius:20px;padding:36px 32px;
+    animation:fadeUp .4s ease;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+  /* WELCOME */
+  .wlc-title{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:6px;}
+  .wlc-sub{color:#475569;font-size:13px;margin-bottom:0;}
+
+  .divider{height:1px;background:rgba(124,58,237,0.12);margin:20px 0;}
+
+  .meta-grid{display:flex;align-items:center;justify-content:space-between;}
+  .meta-item{display:flex;flex-direction:column;align-items:center;flex:1;}
+  .meta-val{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:#A78BFA;}
+  .meta-key{font-size:11px;color:#475569;margin-top:3px;letter-spacing:.5px;}
+  .meta-sep{width:1px;height:32px;background:rgba(124,58,237,0.12);}
+
+  .topics-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .topic-tag{font-size:11px;color:#64748B;border:1px solid rgba(255,255,255,0.07);border-radius:6px;padding:4px 10px;letter-spacing:.5px;}
+
+  .quote-line{font-size:12px;color:#334155;font-style:italic;line-height:1.7;border-left:2px solid rgba(124,58,237,0.3);padding-left:12px;}
+
+  .kbd-hint{text-align:center;font-size:11px;color:#334155;margin-top:14px;}
+  kbd{display:inline-block;padding:2px 6px;border-radius:5px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:#64748B;font-size:10px;font-family:'Inter',sans-serif;margin:0 1px;}
+  .field-label{font-size:11px;font-weight:600;color:#6D28D9;letter-spacing:1.5px;margin-bottom:8px;display:block;}
+  .inp{
+    width:100%;padding:13px 16px;
+    background:rgba(255,255,255,0.04);border:1px solid rgba(124,58,237,0.2);
+    border-radius:12px;color:#F1F5F9;font-family:'Inter',sans-serif;font-size:14px;
+    outline:none;transition:border .25s,box-shadow .25s;margin-bottom:20px;
+  }
+  .inp:focus{border-color:#7C3AED;box-shadow:0 0 0 3px rgba(124,58,237,0.12);}
+  .inp::placeholder{color:#334155;}
+  .btn{width:100%;padding:14px;border:none;border-radius:12px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .25s;letter-spacing:.5px;}
+  .btn-main{background:#7C3AED;color:#fff;}
+  .btn-main:hover{background:#6D28D9;box-shadow:0 6px 24px rgba(124,58,237,0.35);transform:translateY(-1px);}
+
+  /* QUIZ */
+  .qz-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+  .qz-step{font-size:12px;color:#475569;}
+  .qz-step strong{color:#A78BFA;font-size:14px;}
+  .qz-pts{font-size:12px;color:#475569;}
+  .qz-pts strong{color:#3B82F6;}
+  .prog-track{height:3px;background:rgba(255,255,255,0.06);border-radius:4px;margin-bottom:20px;overflow:hidden;}
+  .prog-fill{height:100%;background:linear-gradient(90deg,#7C3AED,#3B82F6);border-radius:4px;transition:width .5s ease;}
+
+  /* Timer */
+  .timer-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .timer-label{font-size:11px;color:#475569;letter-spacing:1px;}
+  .timer-num{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;color:#A78BFA;transition:color .3s;}
+  .timer-num.warn{color:#EF4444;animation:pulse .6s ease infinite alternate;}
+  @keyframes pulse{from{opacity:1;}to{opacity:.5;}}
+  .timer-track{height:4px;background:rgba(255,255,255,0.06);border-radius:4px;margin-bottom:24px;overflow:hidden;}
+  .timer-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#7C3AED,#3B82F6);transition:width 1s linear,background .3s;}
+  .timer-fill.warn{background:#EF4444;}
+
+  /* Question */
+  .q-num{font-size:10px;font-weight:700;color:#6D28D9;letter-spacing:2px;margin-bottom:10px;}
+  .q-text{font-size:16px;font-weight:500;color:#E2E8F0;line-height:1.65;margin-bottom:24px;}
+
+  /* Options */
+  .opts{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+  .opt{
+    display:flex;align-items:center;gap:14px;
+    padding:13px 16px;
+    background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);
+    border-radius:12px;cursor:pointer;font-size:14px;color:#CBD5E1;transition:all .2s;
+  }
+  .opt:hover:not(.disabled){background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.35);color:#fff;}
+  .opt.selected{background:rgba(124,58,237,0.12);border-color:#7C3AED;color:#fff;}
+  .opt.correct{background:rgba(34,197,94,0.08);border-color:rgba(34,197,94,0.5);color:#86EFAC;}
+  .opt.wrong{background:rgba(239,68,68,0.08);border-color:rgba(239,68,68,0.4);color:#FCA5A5;}
+  .opt.disabled{cursor:default;pointer-events:none;}
+  .opt-key{
+    width:26px;height:26px;border-radius:7px;flex-shrink:0;
+    background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:700;color:#7C3AED;transition:all .2s;
+  }
+  .opt.correct .opt-key{background:rgba(34,197,94,0.15);border-color:rgba(34,197,94,0.4);color:#22C55E;}
+  .opt.wrong .opt-key{background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.4);color:#EF4444;}
+
+  /* Feedback */
+  .feedback{
+    padding:10px 14px;border-radius:10px;font-size:13px;font-weight:500;
+    margin-bottom:16px;display:none;align-items:center;gap:8px;
+  }
+  .feedback.show{display:flex;}
+  .feedback.ok{background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.2);color:#86EFAC;}
+  .feedback.bad{background:rgba(239,68,68,0.07);border:1px solid rgba(239,68,68,0.2);color:#FCA5A5;}
+
+  .btn-next{background:#7C3AED;color:#fff;display:none;}
+  .btn-next:hover{background:#6D28D9;box-shadow:0 6px 24px rgba(124,58,237,0.35);transform:translateY(-1px);}
+
+  /* RESULT */
+  .res-hero{text-align:center;margin-bottom:28px;}
+  .res-emoji{font-size:56px;display:block;margin-bottom:12px;animation:bob .9s ease infinite alternate;}
+  @keyframes bob{from{transform:translateY(0);}to{transform:translateY(-8px);}}
+  .res-hi{font-size:13px;color:#475569;margin-bottom:4px;}
+  .res-hi span{color:#A78BFA;font-weight:600;}
+  .res-badge{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:#fff;}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;}
+  .stat{background:rgba(255,255,255,0.03);border:1px solid rgba(124,58,237,0.12);border-radius:14px;padding:16px 10px;text-align:center;}
+  .stat-val{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:#A78BFA;}
+  .stat-lbl{font-size:11px;color:#475569;margin-top:3px;}
+
+  .compliment{
+    background:rgba(124,58,237,0.07);border:1px solid rgba(124,58,237,0.15);
+    border-radius:14px;padding:18px 20px;margin-bottom:24px;
+    font-size:14px;color:#CBD5E1;line-height:1.75;text-align:center;
+  }
+
+  .perf-wrap{margin-bottom:24px;}
+  .perf-top{display:flex;justify-content:space-between;font-size:11px;color:#475569;margin-bottom:6px;}
+  .perf-track{height:5px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;}
+  .perf-fill{height:100%;background:linear-gradient(90deg,#7C3AED,#3B82F6);border-radius:4px;transition:width 1.4s ease;width:0%;}
+
+  .btn-retry{background:#7C3AED;color:#fff;}
+  .btn-retry:hover{background:#6D28D9;box-shadow:0 6px 24px rgba(124,58,237,0.35);transform:translateY(-1px);}
+
+  .screen{display:none;}
+  .screen.active{display:block;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">⚡ C<span>QUIZ</span></div>
+    <div style="font-size:11px;color:#334155;letter-spacing:1px;">GALAXY CODER EDITION</div>
+  </div>
+
+  <!-- WELCOME -->
+  <div class="screen active" id="s-welcome">
+    <div class="card">
+
+      <div class="wlc-title">C Programming Quiz</div>
+      <div class="wlc-sub">Test your fundamentals in C language</div>
+
+      <div class="divider"></div>
+
+      <div class="meta-grid">
+        <div class="meta-item"><span class="meta-val">10</span><span class="meta-key">Questions</span></div>
+        <div class="meta-sep"></div>
+        <div class="meta-item"><span class="meta-val">30s</span><span class="meta-key">Per Question</span></div>
+        <div class="meta-sep"></div>
+        <div class="meta-item"><span class="meta-val">1000</span><span class="meta-key">Max Score</span></div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="topics-row">
+        <span class="topic-tag">Syntax</span>
+        <span class="topic-tag">Loops</span>
+        <span class="topic-tag">Pointers</span>
+        <span class="topic-tag">Functions</span>
+        <span class="topic-tag">Preprocessors</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="quote-line">"C is quirky, flawed, and an enormous success." — Dennis Ritchie</div>
+
+      <div class="divider"></div>
+
+      <label class="field-label">YOUR NAME</label>
+      <input class="inp" id="nameInp" type="text" placeholder="Enter your name..." maxlength="20">
+      <button class="btn btn-main" onclick="startQuiz()">Press Enter to Start</button>
+
+      <div class="kbd-hint">Use <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> or <kbd>A</kbd><kbd>B</kbd><kbd>C</kbd><kbd>D</kbd> to answer · <kbd>Enter</kbd> to proceed</div>
+
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="s-quiz">
+    <div class="card">
+      <div class="qz-meta">
+        <div class="qz-step">Question <strong id="qNum">1</strong> / 10</div>
+        <div class="qz-pts">Score <strong id="livePts">0</strong> pts</div>
+      </div>
+
+      <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+
+      <div class="timer-row">
+        <span class="timer-label">TIME</span>
+        <span class="timer-num" id="timerNum">30s</span>
+      </div>
+      <div class="timer-track"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
+
+      <div class="q-num" id="qLabel">QUESTION 01</div>
+      <div class="q-text" id="qText"></div>
+
+      <div class="opts" id="opts"></div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <button class="btn btn-next" id="nextBtn" onclick="nextQ()">Next → <span style="opacity:.6;font-size:12px;">(Enter)</span></button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="s-result">
+    <div class="card">
+      <div class="res-hero">
+        <span class="res-emoji" id="resEmoji">🏆</span>
+        <div class="res-hi">Well done, <span id="resName"></span>!</div>
+        <div class="res-badge" id="resBadge"></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-val" id="stScore">0</div><div class="stat-lbl">Score</div></div>
+        <div class="stat"><div class="stat-val" id="stAcc">0%</div><div class="stat-lbl">Accuracy</div></div>
+        <div class="stat"><div class="stat-val" id="stCorr">0/10</div><div class="stat-lbl">Correct</div></div>
+      </div>
+
+      <div class="compliment" id="compliment"></div>
+
+      <div class="perf-wrap">
+        <div class="perf-top"><span>Performance</span><span id="perfPct"></span></div>
+        <div class="perf-track"><div class="perf-fill" id="perfFill"></div></div>
+      </div>
+
+      <button class="btn btn-retry" onclick="restartQuiz()">🔁 Try Again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const Qs = [
+  {q:"In which year was the C programming language developed?",opts:["1970","1972","1976","1980"],ans:1},
+  {q:"Which keyword is used to prevent any changes in the variable within a C program?",opts:["immutable","mutable","const","volatile"],ans:2},
+  {q:"What is the result of a logical or relational expression in C?",opts:["True or False","0 or 1","If 0 then False, if 1 then True","None of the above"],ans:1},
+  {q:"What is an example of iteration in C?",opts:["for","while","do-while","All of the above"],ans:3},
+  {q:"Can functions return enumeration constants in C?",opts:["True","False","Depends on the Compiler","Depends on the Standard"],ans:0},
+  {q:"Which of the following is NOT a loop construct in C?",opts:["for loop","while loop","do-while loop","switch loop"],ans:3},
+  {q:"What does the #include directive represent in C?",opts:["Header File","Inclusive Directive","File Inclusion Directive","None of these"],ans:2},
+  {q:"Which of the following are C preprocessor directives?",opts:["#ifdef","#define","#endif","All of these"],ans:3},
+  {q:"Can functions return enumeration constants in C?",opts:['printf("Hello");','print("Hello");','echo("Hello");','cout<<"Hello";'],ans:0},
+  {q:"In C language, FILE is of which data type?",opts:["int","char*","struct","None of these"],ans:2}
+];
+
+const KEYS = ['A','B','C','D'];
+const TOTAL_TIME = 30;
+const WARN_AT = 6;
+
+let playerName='', curQ=0, score=0, correct=0, timerInterval=null, timeLeft=TOTAL_TIME;
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz(){
+  playerName = document.getElementById('nameInp').value.trim() || 'Coder';
+  curQ=0; score=0; correct=0;
+  showScreen('s-quiz');
+  loadQ();
+}
+
+function loadQ(){
+  const q = Qs[curQ];
+  document.getElementById('qNum').textContent = curQ+1;
+  document.getElementById('qLabel').textContent = 'QUESTION '+String(curQ+1).padStart(2,'0');
+  document.getElementById('livePts').textContent = score;
+  document.getElementById('progFill').style.width = (curQ/10*100)+'%';
+  document.getElementById('qText').textContent = q.q;
+
+  const c = document.getElementById('opts');
+  c.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const d = document.createElement('div');
+    d.className='opt';
+    d.innerHTML=`<span class="opt-key">${KEYS[i]}</span>${o}`;
+    d.onclick=()=>pick(i,d);
+    c.appendChild(d);
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className='feedback'; fb.textContent='';
+  document.getElementById('nextBtn').style.display='none';
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  timeLeft=TOTAL_TIME;
+  tickTimer();
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    tickTimer();
+    if(timeLeft<=0){clearInterval(timerInterval);timeUp();}
+  },1000);
+}
+
+function tickTimer(){
+  const pct=(timeLeft/TOTAL_TIME)*100;
+  const fill=document.getElementById('timerFill');
+  const num=document.getElementById('timerNum');
+  fill.style.width=pct+'%';
+  num.textContent=timeLeft+'s';
+  const warn=timeLeft<=WARN_AT;
+  fill.className='timer-fill'+(warn?' warn':'');
+  num.className='timer-num'+(warn?' warn':'');
+}
+
+function timeUp(){
+  lockOpts();
+  document.querySelectorAll('.opt')[Qs[curQ].ans].classList.add('correct');
+  showFeedback(false,true);
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function pick(idx,el){
+  clearInterval(timerInterval);
+  lockOpts();
+  const ans=Qs[curQ].ans;
+  const ok=idx===ans;
+  if(ok){el.classList.add('correct');score+=100;correct++;}
+  else{el.classList.add('wrong');document.querySelectorAll('.opt')[ans].classList.add('correct');}
+  document.getElementById('livePts').textContent=score;
+  showFeedback(ok,false);
+  document.getElementById('nextBtn').style.display='block';
+}
+
+function lockOpts(){
+  document.querySelectorAll('.opt').forEach(o=>o.classList.add('disabled'));
+}
+
+function showFeedback(ok,expired){
+  const fb=document.getElementById('feedback');
+  if(expired){fb.className='feedback bad show';fb.textContent='⏰ Time\'s up! Correct answer highlighted.';}
+  else if(ok){fb.className='feedback ok show';fb.textContent='✓ Correct! +100 points';}
+  else{fb.className='feedback bad show';fb.textContent='✗ Incorrect. Correct answer highlighted.';}
+}
+
+function nextQ(){
+  curQ++;
+  if(curQ<10) loadQ();
+  else showResult();
+}
+
+function showResult(){
+  clearInterval(timerInterval);
+  const acc=Math.round((correct/10)*100);
+  showScreen('s-result');
+  document.getElementById('resName').textContent=playerName;
+  document.getElementById('stScore').textContent=score;
+  document.getElementById('stAcc').textContent=acc+'%';
+  document.getElementById('stCorr').textContent=correct+'/10';
+  document.getElementById('perfPct').textContent=acc+'%';
+
+  let emoji,badge,msg;
+  if(acc===100){
+    emoji='🏆';badge='Legendary C Master';
+    msg=`Flawless, ${playerName}! A perfect 10/10 — you have truly mastered C programming. The compiler fears you. Dennis Ritchie would be proud. You are built for engineering greatness. 🚀`;
+  } else if(acc>=80){
+    emoji='🌟';badge='Elite Coder';
+    msg=`Incredible work, ${playerName}! You have a rock-solid grip on C. A few more sessions and that perfect score is yours. You are already thinking like an engineer — keep that momentum alive! 💡`;
+  } else if(acc>=60){
+    emoji='⚡';badge='Rising Engineer';
+    msg=`Solid effort, ${playerName}! You clearly understand the core of C. Each quiz is a step forward — you are building the mindset of a real engineer. One more attempt and you will surprise yourself! 💪`;
+  } else if(acc>=40){
+    emoji='🔭';badge='Determined Learner';
+    msg=`You showed up and that already sets you apart, ${playerName}. Every great coder has been exactly where you are right now. Review the topics, come back, and watch yourself climb. Your breakthrough is closer than you think! 🌱`;
+  } else {
+    emoji='🛸';badge='Your Journey Begins';
+    msg=`Every expert was once a beginner, ${playerName} — and today is your day one! The fact that you took this quiz means you have the courage to grow. Revisit the basics, take a deep breath, and try again. Your comeback story starts right now! 🔥`;
+  }
+
+  document.getElementById('resEmoji').textContent=emoji;
+  document.getElementById('resBadge').textContent=badge;
+  document.getElementById('compliment').textContent=msg;
+  setTimeout(()=>{document.getElementById('perfFill').style.width=acc+'%';},300);
+}
+
+function restartQuiz(){
+  curQ=0;score=0;correct=0;
+  showScreen('s-welcome');
+  setTimeout(()=>document.getElementById('nameInp').focus(),100);
+}
+
+// Keyboard controls
+document.addEventListener('keydown',e=>{
+  const key=e.key;
+
+  // Enter on welcome → start
+  if(document.getElementById('s-welcome').classList.contains('active')){
+    if(key==='Enter') startQuiz();
+    return;
+  }
+
+  // Result screen → Enter to retry
+  if(document.getElementById('s-result').classList.contains('active')){
+    if(key==='Enter') restartQuiz();
+    return;
+  }
+
+  // Quiz screen
+  if(document.getElementById('s-quiz').classList.contains('active')){
+    const nextBtn=document.getElementById('nextBtn');
+
+    // Enter → next question (if answer picked)
+    if(key==='Enter' && nextBtn.style.display==='block'){
+      nextQ(); return;
+    }
+
+    // 1-4 or A-D → pick option
+    const map={'1':0,'2':1,'3':2,'4':3,'a':0,'b':1,'c':2,'d':3};
+    const idx=map[key.toLowerCase()];
+    if(idx!==undefined){
+      const opts=document.querySelectorAll('.opt');
+      if(opts[idx] && !opts[idx].classList.contains('disabled')){
+        pick(idx,opts[idx]);
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
